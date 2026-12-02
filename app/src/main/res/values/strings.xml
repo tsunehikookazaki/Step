@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Step1.41</string>
+    <string name="title_main">ステップ運動タイマー</string>
+    <string name="label_progress">現在のトレーニング進捗</string>
+    <string name="status_format">セット: %1$d / 歩数: %2$d</string>
+    <string name="status_default">セット: - / 歩数: -</string>
+    <string name="label_bgm_setting">BGM設定</string>
+    <string name="btn_select_bgm">BGMファイルを選択</string>
+    <string name="btn_clear_bgm">BGMクリア（外部アプリ優先）</string>
+    <string name="bgm_not_selected">BGM未選択（Spotify/YouTube利用可）</string>
+    <string name="bgm_selected_format">選択中: %1$s</string>
+    <string name="label_rpm">テンポ(RPM)</string>
+    <string name="label_steps">1セット歩数</string>
+    <string name="label_sets">総セット数</string>
+    <string name="btn_start">スタート</string>
+    <string name="btn_restart">リスタート (続きから)</string>
+    <string name="btn_stop">ストップ </string>
+    <string name="msg_start_new">最初から開始します</string>
+    <string name="msg_restart">続きから再開します</string>
+    <string name="msg_stop">運動を停止しました</string>
+    <string name="vol">"音楽を聞きながらワークアウトする時に、ワークアウトのボリュームを調整</string>
+</resources>
