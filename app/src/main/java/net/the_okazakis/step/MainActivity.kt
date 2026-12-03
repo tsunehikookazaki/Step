@@ -180,7 +180,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
     private fun startExercise() {
-        val restSeconds = (editRestSeconds.text.toString().toIntOrNull() ?: 30).coerceAtLeast(0)
+        val restSeconds = (editRestSeconds.text.toString().toIntOrNull() ?: 0).coerceAtLeast(0)
 
         saveSettings()
         val serviceIntent = Intent(this, StepExerciseService::class.java).apply {
@@ -293,7 +293,7 @@ class MainActivity : AppCompatActivity() {
 
         val bpm = editBpm.text.toString().toIntOrNull() ?: 120
         val steps = editPhaseCount.text.toString().toIntOrNull() ?: 20
-        val rest = editRestSeconds.text.toString().toIntOrNull() ?: 30
+        val rest = editRestSeconds.text.toString().toIntOrNull() ?: 0
         val prepSec = 6 // 開始前の準備時間 (6秒)
 
         if (bpm <= 0 || steps <= 0) return

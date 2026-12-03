@@ -71,7 +71,7 @@ class StepExerciseService : Service() {
         val rpm = intent.getIntExtra("RPM", 120)        //1分当たりのステップ数rpm
         targetStepsPerSet = intent.getIntExtra("STEPS", 20)    //1セット当たりのステップ数
         totalSets = intent.getIntExtra("SETS", 3)       //セット数
-        restTime = intent.getIntExtra("REST", 30)       //休憩秒数
+        restTime = intent.getIntExtra("REST", 0)       //休憩秒数
         restTimeMs=restTime*1000L
         val bgmUriString = intent.getStringExtra("BGM_URI")//----------------------------------
         voiceVolume = intent.getFloatExtra("VOLUME", 0.5f)     //音声のボリューム
@@ -154,7 +154,9 @@ class StepExerciseService : Service() {
             if (currentStep >= targetStepsPerSet) {     //現在歩数、1セット当たりの歩数比較
                 if (currentSet < totalSets) {     //現在セット、全セット数比較
                     isResting = true
-                    sendUpdateToActivity(getString(R.string.msg_rest), currentSet)
+                    if (restTime > 0) {
+                        sendUpdateToActivity(getString(R.string.msg_rest), currentSet)
+                    }
 
                     // 休憩秒数が12秒超の場合のみ、発声付き（「休憩です」「もうすぐ...足から開始」）
                     if (restTime > 12) {
@@ -181,10 +183,11 @@ class StepExerciseService : Service() {
                     }
 
                     // 休憩終了 → 次セット
-                    handler.postDelayed(this, restTimeMs)    //休憩時間まで休憩
+                    val delay = if (restTime > 0) restTimeMs else intervalMs
+                    handler.postDelayed(this, delay)    //休憩時間まで休憩
                 } else {
                     currentSet++
-                    handler.post(this)
+                    handler.postDelayed(this, intervalMs)
                 }
             } else {
                 handler.postDelayed(this, intervalMs)
