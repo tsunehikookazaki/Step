@@ -18,6 +18,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import android.util.TypedValue
 import java.text.SimpleDateFormat
 import java.util.*
 import android.os.Handler
@@ -44,7 +45,13 @@ class MainActivity : AppCompatActivity() {
             val status = intent?.getStringExtra("STATUS_TEXT") ?: ""
             val set = intent?.getIntExtra("CURRENT_SET", 1) ?: 1
 
-            statusText.setTextColor(Color.BLACK)
+            if (status == getString(R.string.msg_rest) || status.contains("休憩")) {
+                statusText.setTextColor(Color.RED)
+                statusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 48f)
+            } else {
+                statusText.setTextColor(Color.BLACK)
+                statusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
+            }
             statusText.text = "第 $set セット\n$status"
 
             if (status == "お疲れ様でした！") {
@@ -173,19 +180,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
     private fun startExercise() {
-        val restSeconds = editRestSeconds.text.toString().toIntOrNull() ?: 12
-        if (restSeconds < 12) {
-            Toast.makeText(this, "休憩秒数は12秒以上にしてください", Toast.LENGTH_SHORT).show()
-            editRestSeconds.setText("12")
-            return
-        }
+        val restSeconds = (editRestSeconds.text.toString().toIntOrNull() ?: 30).coerceAtLeast(0)
 
         saveSettings()
         val serviceIntent = Intent(this, StepExerciseService::class.java).apply {
             putExtra("RPM", editBpm.text.toString().toIntOrNull() ?: 120)
             putExtra("STEPS", editPhaseCount.text.toString().toIntOrNull() ?: 20)
             putExtra("SETS", editSets.text.toString().toIntOrNull() ?: 2)
-            putExtra("REST", editRestSeconds.text.toString().toIntOrNull() ?: 30)
+            putExtra("REST", restSeconds)
             putExtra("VOLUME", countVolume)
         }
 
@@ -196,6 +198,8 @@ class MainActivity : AppCompatActivity() {
         }
 
 
+        statusText.setTextColor(Color.BLACK)
+        statusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
         statusText.text = "準備中..."
     }
 
@@ -210,6 +214,8 @@ class MainActivity : AppCompatActivity() {
     private fun stopExercise() {
         val serviceIntent = Intent(this, StepExerciseService::class.java)
         stopService(serviceIntent)
+        statusText.setTextColor(Color.BLACK)
+        statusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
         statusText.text = "停止しました"
     }
 

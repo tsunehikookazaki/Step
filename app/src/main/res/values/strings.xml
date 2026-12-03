@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Step1.41</string>
+    <string name="app_name">Step1.42</string>
     <string name="title_main">ステップ運動タイマー</string>
     <string name="label_progress">現在のトレーニング進捗</string>
     <string name="status_format">セット: %1$d / 歩数: %2$d</string>
@@ -19,5 +19,7 @@
     <string name="msg_start_new">最初から開始します</string>
     <string name="msg_restart">続きから再開します</string>
     <string name="msg_stop">運動を停止しました</string>
+    <string name="msg_rest">休憩です</string>
+    <string name="msg_start_exercise">始めます</string>
     <string name="vol">"音楽を聞きながらワークアウトする時に、ワークアウトのボリュームを調整</string>
 </resources>

@@ -104,9 +104,12 @@ class StepExerciseService : Service() {
                 }, 1500)
 
                 // 合計6秒待ってから最初の一歩を開始
-                isRightStart=true   //最初は右足から
-                handler.postDelayed(this, 6000)
-                sendUpdateToActivity("まもなく左足から開始", currentSet)
+                isRightStart = true   //最初は右足から
+                sendUpdateToActivity("まもなく右足から開始", currentSet)
+                handler.postDelayed({
+                    sendUpdateToActivity(getString(R.string.msg_start_exercise), currentSet)
+                    handler.post(this)
+                }, 6000)
                 return
             }
 
@@ -127,8 +130,9 @@ class StepExerciseService : Service() {
                 isResting = false
                 currentStep = 0
                 currentSet++
+                isRightStart = !isRightStart  //最初の足交代
+                sendUpdateToActivity(getString(R.string.msg_start_exercise), currentSet)
                 handler.post(this)
-                isRightStart=!isRightStart  //最初の足交代
                 return
             }
 
@@ -150,25 +154,31 @@ class StepExerciseService : Service() {
             if (currentStep >= targetStepsPerSet) {     //現在歩数、1セット当たりの歩数比較
                 if (currentSet < totalSets) {     //現在セット、全セット数比較
                     isResting = true
-                    playVoiceCommand(R.raw.rest) // 「休憩です」
+                    sendUpdateToActivity(getString(R.string.msg_rest), currentSet)
 
-                    sendUpdateToActivity("休憩中...", currentSet)
+                    // 休憩秒数が12秒超の場合のみ、発声付き（「休憩です」「もうすぐ...足から開始」）
+                    if (restTime > 12) {
+                        playVoiceCommand(R.raw.rest) // 「休憩です」
 
-                    // 🔔 休憩終了7秒前：「もうすぐ○○足から始まるよ」
-                    handler.postDelayed({
-                        if(isRightStart) {
-                            playVoiceCommand(R.raw.startright)
-                            sendUpdateToActivity("もうすぐ右足から開始", currentSet)
-                        }else{
-                            playVoiceCommand(R.raw.startleft)
-                            sendUpdateToActivity("もうすぐ左足から開始", currentSet)
-                        }
-                    }, restTimeMs - 7000L)
+                        // 🔔 休憩終了7秒前：「もうすぐ○○足から始まるよ」
+                        handler.postDelayed({
+                            if (isRightStart) {
+                                playVoiceCommand(R.raw.startright)
+                                sendUpdateToActivity("もうすぐ右足から開始", currentSet)
+                            } else {
+                                playVoiceCommand(R.raw.startleft)
+                                sendUpdateToActivity("もうすぐ左足から開始", currentSet)
+                            }
+                        }, maxOf(0L, restTimeMs - 7000L))
+                    }
 
-                    // 🔔 残り5秒：1秒ごとにピ音
-                    handler.postDelayed({
-                    playVoiceCommand(R.raw.countdown)
-                }, restTimeMs - 4000L)
+                    // 休憩秒数が4秒超の場合のみ、ピ音 countdown
+                    if (restTime > 4) {
+                        // 🔔 残り4秒前：ピ音 countdown
+                        handler.postDelayed({
+                            playVoiceCommand(R.raw.countdown)
+                        }, maxOf(0L, restTimeMs - 4000L))
+                    }
 
                     // 休憩終了 → 次セット
                     handler.postDelayed(this, restTimeMs)    //休憩時間まで休憩
@@ -254,7 +264,7 @@ class StepExerciseService : Service() {
     }
 
     override fun onDestroy() {
-        handler.removeCallbacks(stepRunnable)
-       super.onDestroy()
+        handler.removeCallbacksAndMessages(null)
+        super.onDestroy()
     }
 }
